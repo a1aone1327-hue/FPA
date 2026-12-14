@@ -1,0 +1,316 @@
+/* ==============================
+   #Описание
+   ============================== */
+/* Раздел «Автоплатежи» (js/sections/autopays). Префикс: ap-. Только токены, без #hex. */
+
+/* ==============================
+   #Панель
+   ============================== */
+.ap-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+}
+
+.ap-alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+/* ==============================
+   #Итоги
+   ============================== */
+.ap-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+.ap-metric__sub {
+    overflow-wrap: anywhere;
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+@media (max-width: 899px) {
+    .ap-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==============================
+   #Значки состояния
+   ============================== */
+.ap-badge {
+    display: inline-block;
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.ap-badge--warn {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.ap-badge--over {
+    background: var(--color-expense-soft);
+    color: var(--color-expense);
+}
+
+.ap-badge--muted {
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+}
+
+/* ==============================
+   #Лента ближайших списаний
+   ============================== */
+.ap-feed {
+    margin-bottom: var(--space-5);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+}
+
+.ap-feed__title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--fs-m);
+    font-weight: var(--fw-semibold);
+}
+
+.ap-feed__hint {
+    margin-left: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+    font-weight: var(--fw-regular);
+}
+
+.ap-feed__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ap-feed__item {
+    display: grid;
+    grid-template-columns: 7.5rem auto 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.ap-feed__item:first-child {
+    border-top: 0;
+}
+
+.ap-feed__date {
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.ap-feed__name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ap-feed__amount {
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.ap-feed__amount--income {
+    color: var(--color-income);
+}
+
+.ap-feed__amount--expense {
+    color: var(--color-expense);
+}
+
+@media (max-width: 639px) {
+    .ap-feed__item {
+        grid-template-columns: auto 1fr auto;
+    }
+
+    .ap-feed__date {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ==============================
+   #Карточки
+   ============================== */
+.ap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ap-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+}
+
+.ap-card.is-inactive {
+    border-style: dashed;
+    background: transparent;
+}
+
+.ap-card__open {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 0;
+    border-radius: var(--radius-l);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.ap-card__open:hover {
+    background: var(--color-surface-2);
+}
+
+.ap-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.ap-card__title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.ap-card__name {
+    overflow-wrap: anywhere;
+    font-weight: var(--fw-semibold);
+}
+
+.ap-card__badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+}
+
+.ap-card__amount {
+    font-size: var(--fs-l);
+    font-weight: var(--fw-bold);
+    white-space: nowrap;
+}
+
+.ap-card__amount--income {
+    color: var(--color-income);
+}
+
+.ap-card__amount--expense {
+    color: var(--color-expense);
+}
+
+.ap-card__note {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ap-card__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: var(--fs-s);
+}
+
+.ap-card__when {
+    color: var(--color-text-muted);
+}
+
+.ap-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 var(--space-4) var(--space-4);
+}
+
+/* ==============================
+   #Окна
+   ============================== */
+.ap-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.ap-form [data-group][hidden] {
+    display: none;
+}
+
+.ap-types {
+    margin-top: var(--space-1);
+}
+
+.ap-type {
+    cursor: pointer;
+}
+
+.ap-type.is-selected {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-1);
+}
+
+.ap-type:focus-within {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+.ap-every {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-3);
+}
+
+.ap-hints {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.ap-hints:empty {
+    display: none;
+}
+
+/* ==============================
+   #Адаптив
+   ============================== */
+@media (max-width: 639px) {
+    .ap-grid {
+        grid-template-columns: 1fr;
+    }
+}

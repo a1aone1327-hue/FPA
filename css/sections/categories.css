@@ -1,0 +1,97 @@
+/* ==============================
+   #Описание
+   ============================== */
+/* Раздел «Категории» (js/sections/categories). Префикс классов: cat-. Только токены, без #hex. */
+
+/* ==============================
+   #Каркас
+   ============================== */
+.cat__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+}
+
+/* ==============================
+   #Список
+   ============================== */
+.cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cat-list--children {
+    margin: var(--space-2) 0 0 var(--space-5);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--color-border);
+}
+
+.cat-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+}
+
+.cat-row.is-inactive {
+    background: transparent;
+    border-style: dashed;
+}
+
+.cat-row.is-inactive .chip,
+.cat-row.is-inactive .cat-row__name {
+    opacity: 0.6;
+}
+
+.cat-row__text {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    min-width: 0;
+}
+
+.cat-row__name {
+    overflow-wrap: anywhere;
+    font-weight: var(--fw-medium);
+}
+
+.cat-row__meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+}
+
+/* ==============================
+   #Окно категории
+   ============================== */
+.cat-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.cat-form__preview {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius-m);
+    background: var(--color-bg);
+}
+
+.cat-form__preview-name {
+    overflow-wrap: anywhere;
+    font-weight: var(--fw-semibold);
+}

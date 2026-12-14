@@ -1,0 +1,295 @@
+/* ==============================
+   #Описание
+   ============================== */
+/* Раздел «Бюджет» (js/sections/budget). Префикс: bud-. Только токены, без #hex. */
+
+/* ==============================
+   #Каркас
+   ============================== */
+.period-nav-row {
+    margin: var(--space-4) 0 var(--space-4);
+}
+
+.bud-section {
+    margin-top: var(--space-5);
+}
+
+.bud-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ==============================
+   #Статусы: цвет полосы и значка
+   ============================== */
+.bud-status--ok {
+    --bud-color: var(--color-income);
+}
+
+.bud-status--warn {
+    --bud-color: var(--color-warning-fill);
+}
+
+.bud-status--over {
+    --bud-color: var(--color-expense);
+}
+
+.bud-badge {
+    display: inline-block;
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.bud-badge--ok {
+    background: var(--color-income-soft);
+    color: var(--color-income);
+}
+
+.bud-badge--warn {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.bud-badge--over {
+    background: var(--color-expense-soft);
+    color: var(--color-expense);
+}
+
+/* ==============================
+   #Полоса прогресса
+   ============================== */
+.bud-bar {
+    height: 8px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+}
+
+.bud-bar--lg {
+    height: 12px;
+}
+
+.bud-bar__fill {
+    display: block;
+    width: var(--share);
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--bud-color);
+    transition: width var(--dur) var(--ease);
+}
+
+/* ==============================
+   #Итог месяца
+   ============================== */
+.bud-total {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+}
+
+.bud-total__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+}
+
+.bud-total__main {
+    display: flex;
+    flex-direction: column;
+}
+
+.bud-total__label {
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.bud-total__spent {
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-tight);
+}
+
+.bud-total__plan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+}
+
+.bud-total__plan strong {
+    color: var(--color-text);
+}
+
+.bud-total__hint {
+    color: var(--color-text-muted);
+}
+
+.bud-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+}
+
+.bud-fact dt {
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.bud-fact dd {
+    margin: 0;
+    font-weight: var(--fw-semibold);
+}
+
+.bud-alert {
+    margin: 0;
+}
+
+.bud-forecast {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-m);
+    font-size: var(--fs-s);
+}
+
+.bud-forecast--ok {
+    background: var(--color-income-soft);
+}
+
+.bud-forecast--over {
+    background: var(--color-expense-soft);
+}
+
+.bud-forecast--warn {
+    background: var(--color-warning-soft);
+}
+
+.bud-forecast--muted {
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+}
+
+/* ==============================
+   #Лимит по категории
+   ============================== */
+.bud-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+}
+
+.bud-row__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.bud-row__title {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    min-width: 0;
+}
+
+.bud-row__name {
+    overflow-wrap: anywhere;
+    font-weight: var(--fw-medium);
+}
+
+.bud-row__tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+}
+
+.bud-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    padding-right: var(--space-3);
+    font-size: var(--fs-s);
+}
+
+.bud-row__rest--ok {
+    color: var(--color-text-muted);
+}
+
+.bud-row__rest--over {
+    color: var(--color-expense);
+    font-weight: var(--fw-semibold);
+}
+
+/* ==============================
+   #Расходы без лимита
+   ============================== */
+.bud-free {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-m);
+}
+
+.bud-free__name {
+    flex: 1;
+    min-width: 8rem;
+    overflow-wrap: anywhere;
+    font-weight: var(--fw-medium);
+}
+
+.bud-free__btn {
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    font-size: var(--fs-s);
+}
+
+/* ==============================
+   #Окна
+   ============================== */
+.bud-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.bud-form__lead {
+    color: var(--color-text-muted);
+}
+
+.bud-kind {
+    cursor: pointer;
+}
+
+.bud-kind:has(input:checked) {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-1);
+}
+
+.bud-kind:focus-within {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}

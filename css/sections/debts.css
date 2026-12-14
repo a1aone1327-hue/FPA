@@ -1,0 +1,395 @@
+/* ==============================
+   #Описание
+   ============================== */
+/* Раздел «Кредиты и долги» (js/sections/debts). Префикс: cr-. Только токены, без #hex. */
+
+/* ==============================
+   #Панель и итоги
+   ============================== */
+.cr-kinds {
+    margin: var(--space-4) 0 var(--space-3);
+}
+
+.cr-tabs {
+    margin: 0 0 var(--space-4);
+}
+
+.cr-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+@media (max-width: 899px) {
+    .cr-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==============================
+   #Значки состояния
+   ============================== */
+.cr-badge {
+    display: inline-block;
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.cr-badge--warn {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.cr-badge--over {
+    background: var(--color-expense-soft);
+    color: var(--color-expense);
+}
+
+.cr-badge--income {
+    background: var(--color-income-soft);
+    color: var(--color-income);
+}
+
+.cr-badge--muted {
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+}
+
+/* ==============================
+   #Карточки
+   ============================== */
+.cr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cr-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+}
+
+.cr-card.is-inactive {
+    border-style: dashed;
+    background: transparent;
+}
+
+.cr-card__open {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 0;
+    border-radius: var(--radius-l);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.cr-card__open:hover {
+    background: var(--color-surface-2);
+}
+
+.cr-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.cr-card__title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.cr-card__name {
+    overflow-wrap: anywhere;
+    font-weight: var(--fw-semibold);
+}
+
+.cr-card__badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+}
+
+.cr-card__balance {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: var(--fs-l);
+    font-weight: var(--fw-bold);
+    white-space: nowrap;
+}
+
+.cr-card__balance-label {
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-regular);
+}
+
+.cr-progress {
+    display: block;
+    height: 8px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+}
+
+.cr-progress__bar {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+}
+
+.cr-card__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: var(--fs-s);
+}
+
+.cr-card__when,
+.cr-card__terms {
+    color: var(--color-text-muted);
+}
+
+.cr-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 var(--space-4) var(--space-4);
+}
+
+/* ==============================
+   #Окна
+   ============================== */
+.cr-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.cr-inline {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-3);
+}
+
+.cr-hints {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.cr-hints:empty {
+    display: none;
+}
+
+.cr-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+}
+
+.cr-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border-radius: var(--radius-m);
+    background: var(--color-surface-2);
+}
+
+.cr-facts dt {
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.cr-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-weight: var(--fw-semibold);
+}
+
+.cr-facts__sub {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+    font-weight: var(--fw-regular);
+}
+
+.cr-direction {
+    cursor: pointer;
+}
+
+.cr-direction.is-selected {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-1);
+}
+
+.cr-direction:focus-within {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+.cr-directions {
+    margin-top: var(--space-1);
+}
+
+.cr-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+}
+
+.cr-form [data-group][hidden] {
+    display: none;
+}
+
+/* ==============================
+   #«Подробнее»
+   ============================== */
+.cr-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.cr-detail__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+}
+
+.cr-detail__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.cr-section[hidden] {
+    display: none;
+}
+
+.cr-section__title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--fs-m);
+    font-weight: var(--fw-semibold);
+}
+
+.cr-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+}
+
+.cr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-s);
+}
+
+.cr-table th,
+.cr-table td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.cr-table th:nth-child(2),
+.cr-table td:nth-child(2) {
+    text-align: left;
+}
+
+.cr-table th {
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+    font-weight: var(--fw-semibold);
+}
+
+.cr-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.cr-schedule__more {
+    margin-top: var(--space-3);
+}
+
+.cr-history {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cr-history__item {
+    display: grid;
+    grid-template-columns: 8rem 1fr auto;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.cr-history__item:first-child {
+    border-top: 0;
+}
+
+.cr-history__date {
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.cr-history__amount {
+    font-weight: var(--fw-semibold);
+}
+
+.cr-history__split {
+    grid-column: 2 / -1;
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+/* ==============================
+   #Адаптив
+   ============================== */
+@media (max-width: 639px) {
+    .cr-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cr-history__item {
+        grid-template-columns: 1fr auto;
+    }
+
+    .cr-history__date {
+        grid-column: 1 / -1;
+    }
+
+    .cr-history__split {
+        grid-column: 1 / -1;
+    }
+}

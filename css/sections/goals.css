@@ -1,0 +1,384 @@
+/* ==============================
+   #Описание
+   ============================== */
+/* Раздел «Цели» (js/sections/goals). Префикс: goal-. Только токены, без #hex. */
+
+/* ==============================
+   #Панель
+   ============================== */
+.goals-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+}
+
+.goals-filters__sort {
+    width: auto;
+    min-width: 190px;
+}
+
+/* ==============================
+   #Итоги
+   ============================== */
+.goals-summary {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+.goals-summary__main {
+    gap: var(--space-2);
+}
+
+.goals-summary__of {
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+    font-weight: var(--fw-regular);
+}
+
+@media (max-width: 899px) {
+    .goals-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==============================
+   #Полоса прогресса и значки
+   ============================== */
+.goal-bar {
+    height: 8px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+}
+
+.goal-bar--lg {
+    height: 12px;
+}
+
+.goal-bar__fill {
+    display: block;
+    width: var(--share);
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    transition: width var(--dur) var(--ease);
+}
+
+.goal-badge {
+    display: inline-block;
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.goal-badge--ok {
+    background: var(--color-income-soft);
+    color: var(--color-income);
+}
+
+.goal-badge--warn {
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+}
+
+.goal-badge--over {
+    background: var(--color-expense-soft);
+    color: var(--color-expense);
+}
+
+.goal-badge--muted {
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+}
+
+.chip--lg {
+    width: 56px;
+    height: 56px;
+    font-size: 1.75rem;
+}
+
+/* ==============================
+   #Карточки
+   ============================== */
+.goal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.goal-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+}
+
+.goal-card.is-inactive {
+    border-style: dashed;
+    background: transparent;
+}
+
+.goal-card__open {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;   /* у кнопки по умолчанию содержимое не растягивается: без этого полоса прогресса схлопывалась */
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 0;
+    border-radius: var(--radius-l);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.goal-card__open:hover {
+    background: var(--color-surface-2);
+}
+
+.goal-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.goal-card__title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.goal-card__name {
+    overflow-wrap: anywhere;
+    font-weight: var(--fw-semibold);
+}
+
+.goal-card__badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+}
+
+.goal-card__percent {
+    font-size: var(--fs-l);
+    font-weight: var(--fw-bold);
+}
+
+.goal-card__note {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.goal-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    font-size: var(--fs-s);
+}
+
+.goal-card__rest {
+    color: var(--color-text-muted);
+}
+
+.goal-card__plan {
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.goal-card__fund {
+    margin: 0 var(--space-4) var(--space-4);
+}
+
+/* ==============================
+   #Окно цели
+   ============================== */
+.goal-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.goal-detail__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+}
+
+.goal-detail__sum {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.goal-detail__saved {
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-tight);
+}
+
+.goal-detail__of {
+    color: var(--color-text-muted);
+}
+
+.goal-detail__note {
+    color: var(--color-text-muted);
+}
+
+.goal-facts {
+    margin: 0;
+}
+
+.goal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.goal-detail__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.goal-detail__heading {
+    font-size: var(--fs-m);
+    font-weight: var(--fw-semibold);
+}
+
+/* ==============================
+   #Накопления по месяцам
+   ============================== */
+.goal-chart {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-2);
+    height: 150px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.goal-chart__col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.goal-chart__value {
+    overflow: hidden;
+    max-width: 100%;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.goal-chart__bar {
+    display: block;
+    width: 70%;
+    max-width: 48px;
+    height: max(var(--h), 2px);
+    max-height: 90px;
+    border-radius: var(--radius-s) var(--radius-s) 0 0;
+    background: var(--color-primary);
+}
+
+.goal-chart__bar--empty {
+    height: 0;
+}
+
+.goal-chart__bar--out {
+    background: var(--color-expense);
+}
+
+.goal-chart__label {
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+}
+
+/* ==============================
+   #История
+   ============================== */
+.goal-ops {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+}
+
+.goal-op {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+}
+
+.goal-op + .goal-op {
+    border-top: 1px solid var(--color-border);
+}
+
+.goal-op__date {
+    flex: none;
+    min-width: 7.5rem;
+    font-size: var(--fs-s);
+    font-weight: var(--fw-medium);
+}
+
+.goal-op__text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.goal-op__amount {
+    flex: none;
+    font-weight: var(--fw-semibold);
+}
+
+.goal-op__amount--in {
+    color: var(--color-income);
+}
+
+.goal-op__amount--out {
+    color: var(--color-expense);
+}
+
+@media (max-width: 599px) {
+    .goal-op__date {
+        min-width: 5.5rem;
+    }
+}
+
+.goal-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}

@@ -1,0 +1,473 @@
+rules_version = '2';
+
+// ============================================================
+// Правила безопасности FP&A.
+//
+// Привилегии аккаунта хранятся в users/{uid}.privilege:
+//   0 — обычный пользователь, 1 — Premium, 2 — VIP, 3 — ADMIN (владелец).
+// Пользователь НЕ может менять своё поле privilege — только ADMIN.
+// Первого ADMIN назначают вручную в Firebase Console
+// (Firestore → users → документ владельца → privilege = 3).
+//
+// Это заготовка под весь проект: правила для каждого раздела
+// уточняются на шаге, когда раздел делается (валидация полей и т.д.).
+// После изменений публикуем: firebase deploy --only firestore:rules
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── #Хелперы ──────────────────────────────────────────────
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ADMIN = привилегия 3 в документе пользователя.
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('privilege', 0) == 3;
+    }
+
+    // ── #Пользователи ─────────────────────────────────────────
+
+    match /users/{uid} {
+      // Читает владелец или ADMIN (ADMIN управляет привилегиями).
+      allow read: if isOwner(uid) || isAdmin();
+
+      // При регистрации нельзя создать документ сразу с привилегией.
+      allow create: if isOwner(uid)
+                    && request.resource.data.get('privilege', 0) == 0;
+
+      // Свои данные менять можно, привилегию — нельзя. ADMIN может всё.
+      allow update: if isAdmin()
+                    || (isOwner(uid)
+                        && request.resource.data.get('privilege', 0) == resource.data.get('privilege', 0));
+
+      allow delete: if false;
+    }
+
+    // ── #Данные пользователя ──────────────────────────────────
+    // Доступ только у владельца. ADMIN чужие финансы НЕ читает.
+    // Коллекции перечислены явно, чтобы для каждой можно было задать свои проверки
+    // (разрешения разных правил складываются, поэтому общего правила на всё сразу нет).
+
+    // Разделы, у которых строгие проверки полей ещё не добавлены
+    // (добавляются на шаге, когда раздел делается).
+    // Цели накопления. Удалять нельзя — только архивировать. savedMinor меняют взносы и снятия
+    // (клиент делает это одной транзакцией вместе с записью операции и остатком аккаунта).
+    match /users/{uid}/goals/{goalId} {
+      function validGoal(data) {
+        return data.keys().hasOnly(['name', 'note', 'icon', 'color', 'currency', 'targetMinor', 'savedMinor', 'deadline', 'status', 'archived', 'achievedAt', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['name', 'note', 'icon', 'color', 'currency', 'targetMinor', 'savedMinor', 'deadline', 'status', 'archived', 'achievedAt', 'createdAt', 'updatedAt'])
+          && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+          && data.note is string && data.note.size() <= 200
+          && data.icon is string && data.icon.size() >= 1 && data.icon.size() <= 16
+          && data.color is string && data.color.matches('^#[0-9a-fA-F]{6}$')
+          && data.currency is string && data.currency.size() == 3
+          && data.targetMinor is int && data.targetMinor > 0 && data.targetMinor <= 999999999999
+          && data.savedMinor is int && data.savedMinor >= 0 && data.savedMinor <= 999999999999
+          && (data.deadline == null || (data.deadline is string && data.deadline.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && data.status in ['active', 'achieved']
+          && data.archived is bool
+          && (data.achievedAt == null || (data.achievedAt is string && data.achievedAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+      }
+
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+                    && validGoal(request.resource.data)
+                    && request.resource.data.savedMinor == 0
+                    && request.resource.data.status == 'active'
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(uid)
+                    && validGoal(request.resource.data)
+                    && request.resource.data.currency == resource.data.currency
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+    // Автоплатежи. Удалять нельзя — только архивировать. nextDate — курсор: с какого дня ещё надо создать операции
+    // (null — график закончился). Операции по расписанию создаёт клиент (проект без сервера), см. autopays.service.js.
+    match /users/{uid}/autopays/{autopayId} {
+      function validAutopay(data) {
+        return data.keys().hasOnly(['name', 'note', 'type', 'amountMinor', 'currency', 'accountId', 'categoryId', 'unit', 'every', 'startDate', 'endDate', 'nextDate', 'lastRunDate', 'generatedCount', 'status', 'archived', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['name', 'note', 'type', 'amountMinor', 'currency', 'accountId', 'categoryId', 'unit', 'every', 'startDate', 'endDate', 'nextDate', 'lastRunDate', 'generatedCount', 'status', 'archived', 'createdAt', 'updatedAt'])
+          && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+          && data.note is string && data.note.size() <= 200
+          && data.type in ['expense', 'income']
+          && data.amountMinor is int && data.amountMinor > 0 && data.amountMinor <= 999999999999
+          && data.currency is string && data.currency.size() == 3
+          && data.accountId is string && data.accountId.size() > 0 && data.accountId.size() <= 60
+          && data.categoryId is string && data.categoryId.size() > 0 && data.categoryId.size() <= 60
+          && data.unit in ['day', 'week', 'month', 'year']
+          && data.every is int && data.every >= 1 && data.every <= 365
+          && data.startDate is string && data.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && (data.endDate == null || (data.endDate is string && data.endDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (data.nextDate == null || (data.nextDate is string && data.nextDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (data.lastRunDate == null || (data.lastRunDate is string && data.lastRunDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && data.generatedCount is int && data.generatedCount >= 0
+          && data.status in ['active', 'paused']
+          && data.archived is bool;
+      }
+
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+                    && validAutopay(request.resource.data)
+                    && request.resource.data.generatedCount == 0
+                    && request.resource.data.status == 'active'
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(uid)
+                    && validAutopay(request.resource.data)
+                    && request.resource.data.currency == resource.data.currency
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+    // Бюджеты: документ на месяц, id документа — «ГГГГ-ММ». Лимиты хранятся списком внутри документа.
+    match /users/{uid}/budgets/{period} {
+      function validBudget(data) {
+        return data.keys().hasOnly(['period', 'totalLimitMinor', 'reserveMinor', 'plannedIncomeMinor', 'rollover', 'warnPercent', 'limits', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['period', 'totalLimitMinor', 'reserveMinor', 'plannedIncomeMinor', 'rollover', 'warnPercent', 'limits', 'createdAt', 'updatedAt'])
+          && data.period == period
+          && (data.totalLimitMinor == null || (data.totalLimitMinor is int && data.totalLimitMinor >= 0 && data.totalLimitMinor <= 999999999999))
+          && (data.reserveMinor == null || (data.reserveMinor is int && data.reserveMinor >= 0 && data.reserveMinor <= 999999999999))
+          && (data.plannedIncomeMinor == null || (data.plannedIncomeMinor is int && data.plannedIncomeMinor >= 0 && data.plannedIncomeMinor <= 999999999999))
+          && data.rollover is bool
+          && data.warnPercent is int && data.warnPercent >= 1 && data.warnPercent <= 99
+          && data.limits is list && data.limits.size() <= 100;
+      }
+
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+                    && period.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+                    && validBudget(request.resource.data)
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(uid)
+                    && validBudget(request.resource.data)
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isOwner(uid);
+    }
+    // Кредиты. Условия и текущее состояние (остаток, срок, счётчики) хранятся в одном документе; расчёты делает клиент
+    // (credits.model.js). Удалять нельзя — только архивировать. Платежи — в подколлекции payments.
+    match /users/{uid}/credits/{creditId} {
+      function validCredit(data) {
+        return data.keys().hasOnly(['name', 'note', 'currency', 'accountId', 'categoryId', 'principalMinor', 'rateBp', 'termMonths', 'paymentType', 'firstPaymentDate', 'archived', 'balanceMinor', 'termLeft', 'installmentMinor', 'paymentsMade', 'paidMinor', 'interestPaidMinor', 'earlyPaidMinor', 'status', 'lastPaymentId', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['name', 'note', 'currency', 'accountId', 'categoryId', 'principalMinor', 'rateBp', 'termMonths', 'paymentType', 'firstPaymentDate', 'archived', 'balanceMinor', 'termLeft', 'installmentMinor', 'paymentsMade', 'paidMinor', 'interestPaidMinor', 'earlyPaidMinor', 'status', 'lastPaymentId', 'createdAt', 'updatedAt'])
+          && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+          && data.note is string && data.note.size() <= 200
+          && data.currency is string && data.currency.size() == 3
+          && data.accountId is string && data.accountId.size() > 0 && data.accountId.size() <= 60
+          && data.categoryId is string && data.categoryId.size() > 0 && data.categoryId.size() <= 60
+          && data.principalMinor is int && data.principalMinor > 0 && data.principalMinor <= 999999999999
+          && data.rateBp is int && data.rateBp >= 0 && data.rateBp <= 10000
+          && data.termMonths is int && data.termMonths >= 1 && data.termMonths <= 600
+          && data.paymentType in ['annuity', 'differentiated']
+          && data.firstPaymentDate is string && data.firstPaymentDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && data.archived is bool
+          && data.balanceMinor is int && data.balanceMinor >= 0 && data.balanceMinor <= data.principalMinor
+          && data.termLeft is int && data.termLeft >= 0 && data.termLeft <= 1200
+          && data.installmentMinor is int && data.installmentMinor >= 0
+          && data.paymentsMade is int && data.paymentsMade >= 0 && data.paymentsMade <= 600
+          && data.paidMinor is int && data.paidMinor >= 0
+          && data.interestPaidMinor is int && data.interestPaidMinor >= 0
+          && data.earlyPaidMinor is int && data.earlyPaidMinor >= 0
+          && data.status in ['active', 'closed']
+          && ((data.status == 'closed' && data.balanceMinor == 0) || (data.status == 'active' && data.balanceMinor > 0))
+          && (data.lastPaymentId == null || (data.lastPaymentId is string && data.lastPaymentId.size() > 0 && data.lastPaymentId.size() <= 60));
+      }
+
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+                    && validCredit(request.resource.data)
+                    && request.resource.data.lastPaymentId == null
+                    && request.resource.data.earlyPaidMinor == 0
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(uid)
+                    && validCredit(request.resource.data)
+                    && request.resource.data.currency == resource.data.currency
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+
+      // Платёж по кредиту: хранит разбивку, ссылку на операцию и состояние кредита «до» (по нему отменяется последний платёж).
+      // Запись о платеже можно удалить (отмена платежа), но нельзя изменить.
+      match /payments/{paymentId} {
+        function validPayment(data) {
+          return data.keys().hasOnly(['kind', 'number', 'amountMinor', 'principalMinor', 'interestMinor', 'mode', 'date', 'accountId', 'transactionId', 'before', 'createdAt'])
+            && data.keys().hasAll(['kind', 'number', 'amountMinor', 'principalMinor', 'interestMinor', 'date', 'accountId', 'transactionId', 'before', 'createdAt'])
+            && data.kind in ['regular', 'early']
+            && (data.number == null || (data.number is int && data.number >= 1))
+            && data.amountMinor is int && data.amountMinor > 0 && data.amountMinor <= 999999999999
+            && data.principalMinor is int && data.principalMinor >= 0
+            && data.interestMinor is int && data.interestMinor >= 0
+            && (!data.keys().hasAny(['mode']) || data.mode in ['term', 'payment', 'full'])
+            && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && data.accountId is string && data.accountId.size() > 0 && data.accountId.size() <= 60
+            && data.transactionId is string && data.transactionId.size() > 0 && data.transactionId.size() <= 60
+            && data.before is map;
+        }
+
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validPayment(request.resource.data) && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(uid);
+      }
+    }
+    // Долги между людьми. Остаток, возвращённое и сумма всегда сходятся: principal = balance + repaid.
+    // Сумма, вид, дата и учёт денег после создания не меняются. Удалить долг можно, только пока не было погашений
+    // (отмена ошибочного долга); погашения — в подколлекции payments.
+    match /users/{uid}/debts/{debtId} {
+      function validDebt(data) {
+        return data.keys().hasOnly(['direction', 'person', 'note', 'currency', 'tracked', 'accountId', 'openingTransactionId', 'principalMinor', 'balanceMinor', 'repaidMinor', 'startDate', 'dueDate', 'status', 'archived', 'lastPaymentId', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['direction', 'person', 'note', 'currency', 'tracked', 'accountId', 'openingTransactionId', 'principalMinor', 'balanceMinor', 'repaidMinor', 'startDate', 'dueDate', 'status', 'archived', 'lastPaymentId', 'createdAt', 'updatedAt'])
+          && data.direction in ['lent', 'borrowed']
+          && data.person is string && data.person.size() >= 1 && data.person.size() <= 60
+          && data.note is string && data.note.size() <= 200
+          && data.currency is string && data.currency.size() == 3
+          && data.tracked is bool
+          && (data.tracked
+              ? (data.accountId is string && data.accountId.size() > 0 && data.accountId.size() <= 60
+                 && data.openingTransactionId is string && data.openingTransactionId.size() > 0 && data.openingTransactionId.size() <= 60)
+              : (data.accountId == null && data.openingTransactionId == null))
+          && data.principalMinor is int && data.principalMinor > 0 && data.principalMinor <= 999999999999
+          && data.balanceMinor is int && data.balanceMinor >= 0
+          && data.repaidMinor is int && data.repaidMinor >= 0
+          && data.balanceMinor + data.repaidMinor == data.principalMinor
+          && data.startDate is string && data.startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && (data.dueDate == null || (data.dueDate is string && data.dueDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && data.status in ['active', 'closed']
+          && ((data.status == 'closed' && data.balanceMinor == 0) || (data.status == 'active' && data.balanceMinor > 0))
+          && data.archived is bool
+          && (data.lastPaymentId == null || (data.lastPaymentId is string && data.lastPaymentId.size() > 0 && data.lastPaymentId.size() <= 60));
+      }
+
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+                    && validDebt(request.resource.data)
+                    && request.resource.data.repaidMinor == 0
+                    && request.resource.data.lastPaymentId == null
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(uid)
+                    && validDebt(request.resource.data)
+                    && request.resource.data.currency == resource.data.currency
+                    && request.resource.data.direction == resource.data.direction
+                    && request.resource.data.principalMinor == resource.data.principalMinor
+                    && request.resource.data.startDate == resource.data.startDate
+                    && request.resource.data.tracked == resource.data.tracked
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isOwner(uid) && resource.data.lastPaymentId == null;
+
+      // Погашение: сумма, дата, ссылка на операцию (если деньги учитываются) и состояние долга «до» для отмены.
+      // Запись о погашении можно удалить (отмена), но нельзя изменить.
+      match /payments/{paymentId} {
+        function validRepayment(data) {
+          return data.keys().hasOnly(['kind', 'amountMinor', 'date', 'accountId', 'transactionId', 'before', 'createdAt'])
+            && data.keys().hasAll(['kind', 'amountMinor', 'date', 'accountId', 'transactionId', 'before', 'createdAt'])
+            && data.kind == 'repay'
+            && data.amountMinor is int && data.amountMinor > 0 && data.amountMinor <= 999999999999
+            && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && ((data.accountId == null && data.transactionId == null)
+                || (data.accountId is string && data.accountId.size() > 0 && data.accountId.size() <= 60
+                    && data.transactionId is string && data.transactionId.size() > 0 && data.transactionId.size() <= 60))
+            && data.before is map;
+        }
+
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validRepayment(request.resource.data) && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Уведомления: читает и меняет владелец; ADMIN может создать (например, ответ тех. поддержки).
+    match /users/{uid}/notifications/{notificationId} {
+      allow read, update, delete: if isOwner(uid);
+      allow create: if isOwner(uid) || isAdmin();
+    }
+
+    // Аккаунты. Удалять нельзя — только архивировать (archived = true): на них ссылаются операции.
+    // Остаток balanceMinor меняется вместе с операциями (клиент делает это одним пакетом с записью операции).
+    match /users/{uid}/accounts/{accountId} {
+      function validAccount(data) {
+        return data.keys().hasOnly(['name', 'icon', 'color', 'currency', 'initialBalanceMinor', 'balanceMinor', 'archived', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['name', 'icon', 'color', 'currency', 'initialBalanceMinor', 'balanceMinor', 'archived', 'createdAt', 'updatedAt'])
+          && data.name is string && data.name.size() >= 1 && data.name.size() <= 40
+          && data.icon is string && data.icon.size() >= 1 && data.icon.size() <= 16
+          && data.color is string && data.color.matches('^#[0-9a-fA-F]{6}$')
+          && data.currency is string && data.currency.size() == 3
+          && data.initialBalanceMinor is int && data.balanceMinor is int
+          && data.archived is bool;
+      }
+
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+                    && validAccount(request.resource.data)
+                    && request.resource.data.balanceMinor == request.resource.data.initialBalanceMinor
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(uid)
+                    && validAccount(request.resource.data)
+                    && request.resource.data.currency == resource.data.currency
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // Операции. Расход и доход: accountId + categoryId; перевод: fromAccountId + toAccountId (без категории);
+    // взнос в цель и снятие с цели (goal_in, goal_out): accountId + goalId (без категории).
+    // Операция, созданная автоплатежом (только расход и доход), дополнительно хранит autopayId;
+    // платёж по кредиту (только расход) — creditId;
+    // операция по долгу между людьми (debt_in, debt_out): accountId + debtId (без категории).
+    // Дата — строка «ГГГГ-ММ-ДД», сумма — целое больше нуля в минимальных единицах.
+    match /users/{uid}/transactions/{transactionId} {
+      function validTransaction(data) {
+        return data.keys().hasAll(['type', 'amountMinor', 'currency', 'date', 'note', 'tags', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly(['type', 'amountMinor', 'currency', 'date', 'note', 'tags', 'accountId', 'categoryId', 'fromAccountId', 'toAccountId', 'goalId', 'debtId', 'autopayId', 'creditId', 'createdAt', 'updatedAt'])
+          && (!data.keys().hasAny(['creditId']) || (data.type == 'expense' && data.creditId is string && data.creditId.size() > 0 && data.creditId.size() <= 60))
+          && (!data.keys().hasAny(['autopayId']) || (data.type in ['expense', 'income'] && data.autopayId is string && data.autopayId.size() > 0 && data.autopayId.size() <= 60))
+          && data.type in ['expense', 'income', 'transfer', 'goal_in', 'goal_out', 'debt_in', 'debt_out']
+          && data.amountMinor is int && data.amountMinor > 0 && data.amountMinor <= 999999999999
+          && data.currency is string && data.currency.size() == 3
+          && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && data.note is string && data.note.size() <= 200
+          && data.tags is list && data.tags.size() <= 5
+          && (data.type == 'transfer'
+              ? (data.keys().hasAll(['fromAccountId', 'toAccountId'])
+                 && !data.keys().hasAny(['accountId', 'categoryId', 'goalId', 'debtId'])
+                 && data.fromAccountId is string && data.toAccountId is string
+                 && data.fromAccountId != data.toAccountId)
+              : (data.type in ['goal_in', 'goal_out'])
+              ? (data.keys().hasAll(['accountId', 'goalId'])
+                 && !data.keys().hasAny(['categoryId', 'fromAccountId', 'toAccountId', 'debtId'])
+                 && data.accountId is string && data.goalId is string)
+              : (data.type in ['debt_in', 'debt_out'])
+              ? (data.keys().hasAll(['accountId', 'debtId'])
+                 && !data.keys().hasAny(['categoryId', 'fromAccountId', 'toAccountId', 'goalId'])
+                 && data.accountId is string && data.debtId is string && data.debtId.size() > 0 && data.debtId.size() <= 60)
+              : (data.keys().hasAll(['accountId', 'categoryId'])
+                 && !data.keys().hasAny(['fromAccountId', 'toAccountId', 'goalId', 'debtId'])
+                 && data.accountId is string && data.categoryId is string));
+      }
+
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+                    && validTransaction(request.resource.data)
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(uid)
+                    && validTransaction(request.resource.data)
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isOwner(uid);
+    }
+
+    // Категории пользователя. Удалять нельзя — только архивировать (archived = true),
+    // чтобы не ломать старые операции. Вид (type) после создания не меняется.
+    match /users/{uid}/categories/{categoryId} {
+      function validCategory(data) {
+        return data.keys().hasOnly(['name', 'type', 'icon', 'color', 'parentId', 'archived', 'createdAt', 'updatedAt'])
+          && data.keys().hasAll(['name', 'type', 'icon', 'color', 'archived', 'createdAt', 'updatedAt'])
+          && data.name is string && data.name.size() >= 1 && data.name.size() <= 40
+          && data.type in ['expense', 'income', 'debt']
+          && data.icon is string && data.icon.size() >= 1 && data.icon.size() <= 16
+          && data.color is string && data.color.matches('^#[0-9a-fA-F]{6}$')
+          && (data.get('parentId', null) == null
+              || (data.parentId is string && data.parentId.size() > 0 && data.parentId.size() <= 60))
+          && data.archived is bool;
+      }
+
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+                    && validCategory(request.resource.data)
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(uid)
+                    && validCategory(request.resource.data)
+                    && request.resource.data.type == resource.data.type
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // ── #Настройки ────────────────────────────────────────────
+    // baseCategories, faq, limits.
+
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ── #Тех. поддержка ───────────────────────────────────────
+    // Документ чата создаётся ОТДЕЛЬНЫМ запросом до первого сообщения:
+    // правила сообщений сверяются с уже существующим документом чата.
+
+    match /supportChats/{chatId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+
+      allow update: if isAdmin()
+                    || (isSignedIn()
+                        && resource.data.userId == request.auth.uid
+                        && request.resource.data.userId == resource.data.userId);
+
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        function isChatOwner() {
+          return isSignedIn()
+            && get(/databases/$(database)/documents/supportChats/$(chatId)).data.userId == request.auth.uid;
+        }
+
+        allow read: if isChatOwner() || isAdmin();
+
+        allow create: if (isChatOwner() && request.resource.data.sender == 'user')
+                      || (isAdmin() && request.resource.data.sender == 'admin');
+
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // ── #Всё остальное запрещено ──────────────────────────────
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "fpa",
+  "private": true,
+  "type": "module",
+  "description": "FP&A — Financial Planning & Analysis. package.json нужен только для запуска проверок из dev-tools в Node."
+}

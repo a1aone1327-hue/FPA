@@ -1,0 +1,507 @@
+/* ==============================
+   #Описание
+   ============================== */
+/* Раздел «Операции» (js/sections/transactions). Префиксы: tx- (раздел), cal- (календарь), bd- (по категориям). Только токены, без #hex. */
+
+/* ==============================
+   #Заголовок и панель
+   ============================== */
+.tx-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: var(--space-4) 0 var(--space-3);
+}
+
+.tx-views {
+    flex: 0 1 auto;
+}
+
+.tx-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.tx-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.tx-filters__category {
+    width: auto;
+    min-width: 190px;
+    max-width: 100%;
+}
+
+.tx-search {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.tx-search .input {
+    padding-left: 40px;
+}
+
+.tx-search__icon {
+    position: absolute;
+    top: 50%;
+    left: var(--space-3);
+    color: var(--color-text-muted);
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+/* ==============================
+   #Подсказка про архив аккаунтов
+   ============================== */
+.tx-banner {
+    margin-bottom: var(--space-4);
+}
+
+/* ==============================
+   #Итоги периода
+   ============================== */
+.tx-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+.tx-metric {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+}
+
+.tx-metric__label {
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.tx-metric__value {
+    overflow-wrap: anywhere;
+    font-size: var(--fs-l);
+    font-weight: var(--fw-semibold);
+}
+
+.tx-metric__value--income {
+    color: var(--color-income);
+}
+
+.tx-metric__value--expense {
+    color: var(--color-expense);
+}
+
+@media (max-width: 599px) {
+    .tx-summary {
+        grid-template-columns: 1fr;
+        gap: var(--space-2);
+    }
+
+    .tx-metric {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+    }
+}
+
+/* ==============================
+   #Список по дням
+   ============================== */
+.tx-day {
+    margin-bottom: var(--space-5);
+}
+
+.tx-day__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+}
+
+.tx-day__title {
+    font-size: var(--fs-m);
+    font-weight: var(--fw-semibold);
+}
+
+.tx-day__net {
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.tx-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    list-style: none;
+}
+
+.tx-list > li + li {
+    border-top: 1px solid var(--color-border);
+}
+
+.tx-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 60px;
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.tx-row:hover {
+    background: var(--color-surface-2);
+}
+
+.tx-row__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tx-row__title {
+    font-weight: var(--fw-medium);
+}
+
+.tx-row__subtitle {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tx-row__amount {
+    flex: none;
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.tx-row__amount--income {
+    color: var(--color-income);
+}
+
+.tx-row__amount--expense {
+    color: var(--color-text);
+}
+
+.tx-row__amount--transfer,
+.tx-row__amount--goal,
+.tx-row__amount--debt {
+    color: var(--color-text-muted);
+}
+
+/* Значок без своего цвета (перевод, неизвестная категория). */
+.chip--plain {
+    background: var(--color-surface-2);
+    box-shadow: none;
+}
+
+/* ==============================
+   #Календарь
+   ============================== */
+.cal__weekdays,
+.cal__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-1);
+}
+
+.cal__weekdays {
+    margin-bottom: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.cal-day {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    min-height: 64px;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-s);
+    background: var(--color-surface);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+button.cal-day:hover {
+    border-color: var(--color-text-muted);
+}
+
+.cal-day--outside {
+    border-color: transparent;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+    opacity: 0.5;
+}
+
+.cal-day[aria-pressed="true"] {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    box-shadow: 0 0 0 2px var(--color-focus-ring);
+}
+
+.cal-day[aria-current="date"] .cal-day__num {
+    display: inline-grid;
+    place-items: center;
+    align-self: flex-start;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+}
+
+.cal-day__num {
+    font-size: var(--fs-s);
+    font-weight: var(--fw-medium);
+}
+
+.cal-day__sum {
+    overflow: hidden;
+    font-size: var(--fs-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cal-day__sum--income {
+    color: var(--color-income);
+}
+
+.cal-day__sum--expense {
+    color: var(--color-expense);
+}
+
+.cal-day__dots {
+    display: none;
+    gap: 3px;
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.dot--income {
+    background: var(--color-income);
+}
+
+.dot--expense {
+    background: var(--color-expense);
+}
+
+/* На телефоне ячейки узкие: вместо сумм — цветные точки, подробности — в списке выбранного дня. */
+@media (max-width: 599px) {
+    .cal-day {
+        min-height: 52px;
+        padding: var(--space-1);
+    }
+
+    .cal-day__sum {
+        display: none;
+    }
+
+    .cal-day__dots {
+        display: flex;
+    }
+}
+
+.tx-day-panel {
+    margin-top: var(--space-5);
+}
+
+.tx-day-panel__empty {
+    padding: var(--space-5);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-m);
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+/* ==============================
+   #По категориям
+   ============================== */
+.bd {
+    margin-bottom: var(--space-5);
+}
+
+.bd-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bd-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+button.bd-row:hover {
+    border-color: var(--color-text-muted);
+}
+
+.bd-row--child {
+    margin: var(--space-1) 0 0 var(--space-6);
+    width: calc(100% - var(--space-6));
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    background: none;
+}
+
+.bd-row--child .chip {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+}
+
+.bd-row__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.bd-row__line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+}
+
+.bd-row__name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: var(--fw-medium);
+}
+
+.bd-row__percent {
+    min-width: 3ch;
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+    text-align: right;
+}
+
+.bd-bar {
+    height: 6px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+}
+
+.bd-bar__fill {
+    display: block;
+    width: var(--share);
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--chip-color);
+}
+
+/* ==============================
+   #Окно операции
+   ============================== */
+.tx-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.tx-form [data-group] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.tx-form [data-group][hidden] {
+    display: none;
+}
+
+.tx-type-tabs {
+    margin-top: var(--space-1);
+}
+
+.tx-type {
+    cursor: pointer;
+}
+
+.tx-type.is-selected {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-1);
+}
+
+.tx-type:focus-within {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+.input--amount {
+    font-size: var(--fs-l);
+    font-weight: var(--fw-semibold);
+}
+
+.tx-form__actions {
+    align-items: center;
+}
+
+.tx-form__delete {
+    margin-right: auto;
+    color: var(--color-expense);
+}
+
+/* ==============================
+   #Значок «автоплатёж»
+   ============================== */
+.tx-row__auto {
+    display: inline-flex;
+    margin-left: var(--space-2);
+    color: var(--color-text-muted);
+    vertical-align: middle;
+}

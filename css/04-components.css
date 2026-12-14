@@ -1,0 +1,742 @@
+/* ==============================
+   #Описание
+   ============================== */
+/*
+ * Общие компоненты. Разделы только комбинируют их и не переопределяют.
+ * Здесь сейчас: кнопки, поля, чекбокс, плашки-сообщения, разделитель,
+ * ссылка-кнопка, аватар, кнопка-иконка, меню, бейдж, пустое состояние,
+ * вкладки, модальное окно, значок-эмодзи и выбор значка и цвета, переключатель месяца, уведомление (toast). Остальные (.card, .table, .modal, .tabs, .progress …)
+ * добавляются, когда понадобятся разделам.
+ */
+
+/* ==============================
+   #Кнопки
+   ============================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-5);
+    border: 1px solid transparent;
+    border-radius: var(--radius-m);
+    font-size: var(--fs-m);
+    font-weight: var(--fw-semibold);
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.btn--block {
+    width: 100%;
+}
+
+.btn--primary {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+}
+
+.btn--primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+}
+
+.btn--secondary {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+.btn--secondary:hover:not(:disabled) {
+    background: var(--color-surface-2);
+}
+
+/* Состояние «выполняется»: кнопка недоступна, слева крутится индикатор. */
+.btn[aria-busy="true"]::before {
+    content: "";
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: btn-spin 0.7s linear infinite;
+}
+
+@keyframes btn-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ==============================
+   #Ссылка-кнопка
+   ============================== */
+.link {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    font-weight: var(--fw-medium);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.link:hover:not(:disabled) {
+    color: var(--color-primary-hover);
+}
+
+.link:disabled {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+    text-decoration: none;
+}
+
+/* ==============================
+   #Поля ввода
+   ============================== */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.field__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.field__label {
+    font-size: var(--fs-s);
+    font-weight: var(--fw-medium);
+}
+
+.field__hint {
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.field__error {
+    color: var(--color-expense);
+    font-size: var(--fs-s);
+}
+
+.input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.8;
+}
+
+.input:hover {
+    border-color: var(--color-text-muted);
+}
+
+.input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.input[aria-invalid="true"] {
+    border-color: var(--color-expense);
+}
+
+/* Поле пароля с кнопкой «показать». */
+.input-group {
+    position: relative;
+}
+
+.input-group .input {
+    padding-right: 48px;
+}
+
+.input-group__btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 100%;
+    border: 0;
+    border-radius: var(--radius-m);
+    background: none;
+    color: var(--color-text-muted);
+}
+
+.input-group__btn:hover {
+    color: var(--color-text);
+}
+
+.checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-s);
+    cursor: pointer;
+}
+
+.checkbox input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-primary);
+}
+
+/* ==============================
+   #Сообщения (alert)
+   ============================== */
+.alert {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-m);
+    font-size: var(--fs-s);
+}
+
+.alert--error {
+    background: var(--color-expense-soft);
+    border-color: var(--color-expense);
+    color: var(--color-text);
+}
+
+.alert--success {
+    background: var(--color-income-soft);
+    border-color: var(--color-income);
+    color: var(--color-text);
+}
+
+.alert--info {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    color: var(--color-text);
+}
+
+/* ==============================
+   #Разделитель с подписью
+   ============================== */
+.divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+}
+
+/* ==============================
+   #Уведомление (toast)
+   ============================== */
+.toast-root {
+    position: fixed;
+    left: 50%;
+    bottom: var(--space-5);
+    z-index: var(--z-toast);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    width: min(92vw, 420px);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.toast {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-2);
+    font-size: var(--fs-s);
+    pointer-events: auto;
+}
+
+.toast--error {
+    border-color: var(--color-expense);
+}
+
+.toast--success {
+    border-color: var(--color-income);
+}
+
+/* ==============================
+   #Аватар
+   ============================== */
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: var(--fs-s);
+    font-weight: var(--fw-bold);
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+}
+
+.avatar-btn:hover .avatar {
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+/* ==============================
+   #Кнопка-иконка
+   ============================== */
+.icon-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-text-muted);
+    text-decoration: none;
+}
+
+.icon-btn:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+}
+
+.icon-btn[aria-current="page"] {
+    color: var(--color-primary);
+}
+
+.icon-btn__badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background: var(--color-expense);
+    color: var(--color-surface);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    line-height: 18px;
+    text-align: center;
+}
+
+/* ==============================
+   #Выпадающее меню
+   ============================== */
+.menu-root {
+    position: relative;
+}
+
+.menu {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 290px;
+    max-width: 92vw;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-2);
+}
+
+.menu--up {
+    top: auto;
+    bottom: calc(100% + var(--space-2));
+}
+
+.menu__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+}
+
+.menu__who {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.menu__name {
+    overflow-wrap: anywhere;
+    font-weight: var(--fw-semibold);
+}
+
+.menu__email {
+    overflow-wrap: anywhere;
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+}
+
+.menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-m);
+    background: none;
+    color: var(--color-text);
+    font-size: var(--fs-m);
+    text-align: left;
+    text-decoration: none;
+}
+
+.menu__item:hover,
+.menu__item:focus-visible {
+    background: var(--color-surface-2);
+}
+
+.menu__item[aria-current="page"] {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: var(--fw-semibold);
+}
+
+.menu__divider {
+    height: 1px;
+    margin: var(--space-1) 0;
+    background: var(--color-border);
+}
+
+/* ==============================
+   #Бейдж
+   ============================== */
+.badge {
+    display: inline-block;
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+/* ==============================
+   #Пустое состояние
+   ============================== */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-7) var(--space-5);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-l);
+    text-align: center;
+}
+
+.empty-state__icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.empty-state__title {
+    font-size: var(--fs-l);
+    font-weight: var(--fw-semibold);
+}
+
+.empty-state__text {
+    max-width: 44ch;
+    color: var(--color-text-muted);
+}
+
+.empty-state__details {
+    max-width: 60ch;
+    overflow-wrap: anywhere;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+}
+
+/* ==============================
+   #Вкладки
+   ============================== */
+.tabs {
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    overflow-x: auto;
+    border-radius: var(--radius-m);
+    background: var(--color-surface-2);
+}
+
+.tabs__tab {
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: var(--color-text-muted);
+    font-weight: var(--fw-medium);
+    white-space: nowrap;
+}
+
+.tabs__tab:hover {
+    color: var(--color-text);
+}
+
+.tabs__tab[aria-selected="true"] {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-1);
+}
+
+.tabs__count {
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==============================
+   #Модальное окно
+   ============================== */
+.modal {
+    width: min(100vw - 2rem, 520px);
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-2);
+    color: var(--color-text);
+}
+
+.modal--s {
+    width: min(100vw - 2rem, 400px);
+}
+
+.modal--l {
+    width: min(100vw - 2rem, 720px);
+}
+
+.modal::backdrop {
+    background: var(--color-overlay);
+}
+
+.modal__box {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2rem);
+}
+
+.modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-3) var(--space-3) var(--space-5);
+}
+
+.modal__title {
+    font-size: var(--fs-l);
+    font-weight: var(--fw-semibold);
+}
+
+.modal__body {
+    padding: 0 var(--space-5) var(--space-5);
+    overflow-y: auto;
+}
+
+.modal__text {
+    margin-bottom: var(--space-5);
+    color: var(--color-text-muted);
+}
+
+.modal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-3);
+}
+
+/* ==============================
+   #Бейдж: приглушённый вариант
+   ============================== */
+.badge--muted {
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+}
+
+/* ==============================
+   #Значок-эмодзи (категория, аккаунт)
+   ============================== */
+/* Цвет задаётся переменной --chip-color прямо в разметке: он хранится вместе с категорией или аккаунтом. */
+.chip {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-m);
+    background: var(--color-surface-2);
+    background: color-mix(in srgb, var(--chip-color) 20%, var(--color-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chip-color) 45%, transparent);
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+/* ==============================
+   #Выбор значка и цвета
+   ============================== */
+.fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.pick {
+    cursor: pointer;
+}
+
+.pick__face {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-m);
+    background: var(--color-surface-2);
+    font-size: 1.25rem;
+    line-height: 1;
+    transition: border-color var(--dur-fast) var(--ease);
+}
+
+.pick:hover .pick__face {
+    border-color: var(--color-border);
+}
+
+.pick input:checked + .pick__face {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+}
+
+.pick input:focus-visible + .pick__face {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.pick--color .pick__face {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--chip-color);
+}
+
+.pick--color input:checked + .pick__face {
+    border-color: var(--color-text);
+    background: var(--chip-color);
+    box-shadow: inset 0 0 0 3px var(--color-surface);
+}
+
+/* ==============================
+   #Кнопка-переключатель (фильтры)
+   ============================== */
+.chip-btn {
+    min-height: 36px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: var(--fs-s);
+    font-weight: var(--fw-medium);
+}
+
+.chip-btn:hover {
+    color: var(--color-text);
+}
+
+.chip-btn[aria-pressed="true"] {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+/* ==============================
+   #Переключатель месяца
+   ============================== */
+.period-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.period-nav__title {
+    min-width: 8.5rem;
+    font-size: var(--fs-l);
+    font-weight: var(--fw-semibold);
+    text-align: center;
+}
+
+.period-nav__today {
+    min-height: 36px;
+    margin-left: var(--space-2);
+    padding: 0 var(--space-3);
+    font-size: var(--fs-s);
+}

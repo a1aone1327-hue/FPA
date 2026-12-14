@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>FP&amp;A — финансовое планирование и анализ</title>
+    <meta name="description" content="FP&A: бюджет, цели, платежи и прогноз. Сравнивайте план с фактом.">
+
+    <!-- ==============================
+         #Тема (до отрисовки, чтобы не было вспышки светлой темы)
+         ============================== -->
+    <script>
+        document.documentElement.dataset.theme =
+            window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    </script>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Crect width='48' height='48' rx='12' fill='%230f1a35'/%3E%3Cpath d='M10 34C18 31 22 24 29 21S38 15 39 13' stroke='%238ea2db' stroke-width='2.5' stroke-linecap='round' stroke-dasharray='1 5'/%3E%3Cpath d='M10 34C18 33 22 29 29 28S38 25 39 24' stroke='%235bd6a4' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <!-- ==============================
+         #Шрифт
+         ============================== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+
+    <!-- ==============================
+         #Стили (порядок важен)
+         ============================== -->
+    <link rel="stylesheet" href="css/01-tokens.css">
+    <link rel="stylesheet" href="css/02-base.css">
+    <link rel="stylesheet" href="css/03-layout.css">
+    <link rel="stylesheet" href="css/04-components.css">
+    <link rel="stylesheet" href="css/05-themes.css">
+    <link rel="stylesheet" href="css/sections/auth.css">
+    <link rel="stylesheet" href="css/sections/categories.css">
+    <link rel="stylesheet" href="css/sections/accounts.css">
+    <link rel="stylesheet" href="css/sections/transactions.css">
+    <link rel="stylesheet" href="css/sections/budget.css">
+    <link rel="stylesheet" href="css/sections/goals.css">
+    <link rel="stylesheet" href="css/sections/autopays.css">
+    <link rel="stylesheet" href="css/sections/debts.css">
+    <link rel="stylesheet" href="css/sections/dashboard.css">
+    <link rel="stylesheet" href="css/sections/analysis.css">
+</head>
+<body>
+
+<!-- ==============================
+     #Корень приложения
+     ============================== -->
+<div id="app-root" class="app-root">
+    <div class="splash splash--loading" role="status">
+        <div class="splash__mark">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="44" height="44" rx="12" stroke="currentColor" stroke-width="2.5" opacity="0.35"/>
+                <path d="M10 34 C18 31 22 24 29 21 S38 15 39 13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 5" opacity="0.7"/>
+                <path d="M10 34 C18 33 22 29 29 28 S38 25 39 24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <p class="splash__text">Загружаем…</p>
+    </div>
+</div>
+
+<noscript>Для работы FP&amp;A нужен включённый JavaScript.</noscript>
+
+<!-- ==============================
+     #Скрипты
+     ============================== -->
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

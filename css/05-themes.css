@@ -1,0 +1,41 @@
+/* ==============================
+   #Описание
+   ============================== */
+/*
+ * Темы. Светлая — значения по умолчанию из 01-tokens.css.
+ * Здесь — только переопределения для тёмной темы.
+ * Атрибут data-theme="light|dark" на <html> ставит js/core/theme.js
+ * (выбор «как в системе» он сам сводит к light или dark).
+ * Цветовые акценты ([data-accent]) добавятся вместе со страницей «Профиль».
+ */
+
+/* ==============================
+   #Тёмная тема
+   ============================== */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-bg: #0d1322;
+    --color-surface: #141b2e;
+    --color-surface-2: #1b2540;
+    --color-border: #2b3858;
+    --color-text: #e6ebf6;
+    --color-text-muted: #98a4bf;
+
+    --color-primary: #8197ff;
+    --color-primary-hover: #9daeff;
+    --color-primary-contrast: #0d1322;
+    --color-primary-soft: #232f5c;
+    --color-focus-ring: #3a4a8f;
+
+    --color-income: #4fc48c;
+    --color-income-soft: #12352a;
+    --color-expense: #f47c92;
+    --color-expense-soft: #3c1c27;
+    --color-warning: #e9b64a;
+    --color-warning-soft: #3a2f12;
+    --color-warning-fill: #e9b64a;
+
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
